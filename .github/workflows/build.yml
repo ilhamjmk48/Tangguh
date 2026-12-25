@@ -1,0 +1,23 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o tangguh.zip
+      - run: |
+          echo 'const SUPABASE_URL="https://pfkobnivhkhsiugabcor.supabase.co/rest/v1/";' > app/src/main/assets/config.js
+          echo 'const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBma29ibml2aGtoc2l1Z2FiY29yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNzM5MzAsImV4cCI6MjExMzc0OTkzMH0.ZVMr3ZOr43ZxGiPCiEqJS3yEwfAmeH_d4co3Y__cHeU";' >> app/src/main/assets/config.js
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tangguh-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
